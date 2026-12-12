@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ReelCheck · Sprawdź rolkę</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <strong class="name"><img src="logo.svg" width="35" height="35" alt="" />ReelCheck</strong>
+        <div class="line">
+          <button class="plain" id="status" title="Sprawdź połączenie z lokalnym serwerem">
+            <i></i><span>Łączenie…</span>
+          </button>
+          <button id="help" class="circle" aria-label="Jak to działa?" title="Jak to działa?">
+            ?
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <h1>Sprawdź, co mówią.</h1>
+        <p>Porównaj wypowiedź z rolki lub komentarz z konkretnym źródłem.</p>
+      </div>
+      <div class="workspace">
+        <section class="pane editor" aria-label="Materiał">
+          <div class="tabs">
+            <button id="reel" aria-pressed="true"><span data-icon="film"></span>Rolka</button>
+            <button id="comment" aria-pressed="false">
+              <span data-icon="chat"></span>Komentarz
+            </button>
+          </div>
+          <div id="audioTools">
+            <div class="recorder">
+              <div class="between">
+                <div class="line" id="audioLabel"><span class="dot"></span>Dźwięk karty</div>
+                <select id="lang" aria-label="Język nagrania">
+                  <option value="pl">Polski</option>
+                  <option value="auto">Wykryj język</option>
+                  <option value="en">Angielski</option>
+                </select>
+              </div>
+              <div id="wave" aria-hidden="true"></div>
+              <div class="between">
+                <button id="record">
+                  <span data-icon="mic"></span><span id="recordLabel">Nagraj kartę</span>
+                </button>
+                <span class="time"><b id="timer">00:00</b> / 03:00</span>
+              </div>
+            </div>
+            <div id="uploadRow" class="between">
+              <button class="plain" id="upload"><span data-icon="upload"></span>Wybierz plik</button
+              ><small>Audio lub wideo · do 32 MB</small>
+            </div>
+            <input
+              type="file"
+              id="file"
+              hidden
+              accept="audio/*,video/*,.webm,.m4a,.mp4,.ogg,.flac,.wav,.mp3,.aac"
+            />
+            <p id="recordTip" class="small"></p>
+            <audio id="playback" controls hidden></audio>
+          </div>
+          <div id="context" hidden>
+            <button id="pick" class="outline" hidden>Wskaż komentarz na stronie</button>
+            <label for="background">Co padło w rolce? <small>Opcjonalnie</small></label>
+            <textarea
+              id="background"
+              rows="3"
+              maxlength="12000"
+              placeholder="Wklej słowa autora lub użyj transkrypcji z zakładki Rolka."
+            ></textarea>
+          </div>
+          <div class="between caption">
+            <label id="textLabel" for="content">Transkrypcja</label>
+            <button class="plain" id="clear" hidden><span data-icon="trash"></span>Wyczyść</button>
+          </div>
+          <textarea
+            id="content"
+            rows="5"
+            maxlength="12000"
+            placeholder="Nagraj kartę, wybierz plik lub wklej tekst rolki…"
+          ></textarea>
+          <div class="between meta">
+            <small id="count">0 / 12 000</small
+            ><button class="plain" id="example">Wstaw przykład</button>
+          </div>
+          <button class="primary" id="analyze">
+            <span id="go">Sprawdź wypowiedzi</span><span data-icon="arrow"></span>
+          </button>
+          <div id="notice" role="status" hidden></div>
+          <div class="privacy">
+            <span data-icon="lock"></span>Analiza lokalna · bez zapisywania nagrań
+          </div>
+        </section>
+        <section id="results" class="pane results" aria-label="Wyniki" tabindex="-1">
+          <div class="between heading">
+            <h2>Wyniki</h2>
+            <span id="total" hidden></span>
+          </div>
+          <div id="empty">
+            <svg viewBox="0 0 240 160" aria-hidden="true" width="240" height="160" fill="none">
+              <ellipse cx="118" cy="142" rx="80" ry="5" fill="#e1e9e3" />
+              <circle cx="115" cy="78" r="69" fill="#e5f2e7" />
+              <g
+                transform="rotate(-9 115 80)"
+                stroke="#164e40"
+                stroke-width="2"
+                stroke-linejoin="round"
+              >
+                <rect x="57" y="34" width="107" height="94" rx="12" fill="#a2c2b4" />
+                <rect x="62" y="30" width="107" height="94" rx="12" fill="white" />
+                <rect x="74" y="42" width="27" height="27" rx="7" fill="#d4fc7c" />
+                <path d="m85 50 7 5.5-7 5.5z" fill="#164e40" />
+                <path
+                  d="M111 51h42m-42 9h23M76 83h70m-70 11h56m-56 11h38"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  stroke="#abc8be"
+                />
+              </g>
+              <path d="m175 104 24 24" stroke="#164e40" stroke-width="12" stroke-linecap="round" />
+              <circle cx="154" cy="85" r="33" stroke="#164e40" stroke-width="5" fill="#d4fc7c" />
+              <path
+                d="m141 85 9 9 17-19"
+                stroke="#164e40"
+                stroke-width="5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M41 49v14m-7-7h14m140-34v19m-9.5-9.5h19"
+                stroke="#54a182"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+            </svg>
+            <h3>Tu zobaczysz sprawdzone zdania</h3>
+            <p>
+              Przy każdym znajdziesz wyjaśnienie i dostępne źródła. Gdy zabraknie dowodów, wskażemy,
+              co warto sprawdzić.
+            </p>
+            <button id="demo" class="outline">
+              <span id="demoLabel">Sprawdź nagranie testowe</span><span data-icon="arrow"></span>
+            </button>
+            <small id="sampleTip">14 s · syntetyczny głos po polsku</small>
+          </div>
+          <div id="cards" aria-live="polite"></div>
+        </section>
+      </div>
+      <footer>
+        <span>ReelCheck <small>v0.1</small></span
+        ><button class="plain" id="how">Jak działa weryfikacja?</button>
+      </footer>
+    </main>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="between">
+        <h2 id="guideTitle">Jak działa ReelCheck?</h2>
+        <button class="circle" aria-label="Zamknij" id="close">×</button>
+      </div>
+      <h3>1. Wybierz fragment</h3>
+      <p>
+        Otwórz rolkę z włączonym dźwiękiem i kliknij ikonę rozszerzenia. Rozpocznij nagrywanie przed
+        odtworzeniem. W wersji WWW wybierz kartę z dźwiękiem. Zatrzymaj przed przejściem do kolejnej
+        rolki.
+      </p>
+      <h3>2. Popraw transkrypcję</h3>
+      <p>
+        Whisper działa lokalnie i może pomylić słowa lub liczby. Przeczytaj tekst przed analizą.
+        Możesz też zaznaczyć komentarz i wybrać ReelCheck z menu prawego przycisku myszy albo wkleić
+        go do panelu.
+      </p>
+      <h3>3. Oceń dowody</h3>
+      <p>
+        Automatyczne oceny obejmują wybrane polskie zdania o rocznych cenach i inflacji w Polsce
+        oraz stolicach państw UE. „Zależy od miary” oznacza, że liczba pasuje do odczytu za
+        konkretny miesiąc, ale nie do średniej rocznej. Pozostałe wypowiedzi możesz porównać z
+        fragmentem źródła za pomocą lokalnego Qwena. Jego interpretacja bywa błędna. Sprawdź cytat.
+      </p>
+      <p>
+        Wyszukiwanie wysyła wyłącznie edytowalne hasło lub jego pojedyncze słowa do Demagoga i
+        polskiej Wikipedii. Otwieranie linków prowadzi na strony zewnętrzne. Nie publikujemy
+        odpowiedzi ani nie odczytujemy konta.
+      </p>
+      <button class="outline" id="reset">Usuń materiał z panelu</button>
+    </dialog>
+  </body>
+</html>

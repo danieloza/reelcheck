@@ -1,0 +1,4 @@
+-r requirements-audio.txt
+fastapi==0.168.0
+uvicorn==0.56.0
+httpx==0.29.0

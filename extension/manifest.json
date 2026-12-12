@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzawV3pV6IKecqzEm77qio1Wh1f98NPmq+3SKzXO+gdSfXfiAKYgBiLGefjWPYdxbZvUoksMVg/pqt3HxlB48MPU1OQDM+vkz+/dk6xa9kzP/JF76nolqgfnI1pbrSbP0R3n4qpNQgB3RthO4R+GfHXU0RSgZDnhwQzC1C2ChlkpNwZlOmIFPKJAq3diQP6Tbt0Vifi/QRiEGZVt7ug3h4MoYLVtWrTJ9IyRh7FaP1yYnz2B7AN311pcqYZXRaBTd6IP+1Wu3co3AbXiDF1cg/otBhS7uvi9dlre8qMdTlk8aOiIUkNRf2a/Gt0difgyctRLW7y0EkDmF2mZWL53HNwIDAQAB",
+  "name": "ReelCheck",
+  "description": "Sprawdź wypowiedzi z rolki lub zaznaczony komentarz w lokalnym panelu ReelCheck.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/16.png",
+    "24": "icons/24.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": { "default_title": "Otwórz ReelCheck dla tej karty" },
+  "permissions": ["sidePanel", "tabCapture", "activeTab", "contextMenus", "scripting"],
+  "host_permissions": ["http://127.0.0.1:8791/*"],
+  "background": { "service_worker": "worker.js" },
+  "side_panel": { "default_path": "index.html" },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'self' http://127.0.0.1:8791"
+  }
+}
