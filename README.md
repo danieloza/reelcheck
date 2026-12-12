@@ -1,13 +1,27 @@
 # ReelCheck
 
-Lokalny panel do sprawdzania wypowiedzi z rolek i komentarzy. Pierwsza wersja działa na komputerze z Windows i przeglądarką Chromium. Rozszerzenie i wersja WWW używają tego samego panelu oraz lokalnego serwera. Konto Meta ani klucze API nie są potrzebne.
+Lokalny panel do sprawdzania wypowiedzi z rolek i komentarzy. Przepisuje dźwięk na tekst, porównuje zdania z oficjalnymi danymi i przy rozstrzygnięciu pokazuje źródło. Na razie rozstrzyga sam tylko zdania o inflacji w Polsce i stolicach państw UE. Przy innych tematach pisze **Brak rozstrzygnięcia** i pomaga poszukać publikacji.
 
-## Na tym komputerze
+<img src="docs/panel.png" width="720" alt="Panel ReelCheck z dwoma wynikami. „Stolicą Holandii jest Haga” jest sprzeczne z danymi, bo stolicą jest Amsterdam. „W Polsce w 2022 roku inflacja wyniosła 16,6%” zależy od miary: to odczyt za grudzień, a średnia roczna to 14,4%.">
 
-1. Otwórz [Start.cmd](Start.cmd). Przy pierwszym uruchomieniu zostaw okno serwera otwarte. Kolejne uruchomienie skorzysta z działającej instancji.
-2. Otwórz [panel lokalny](http://127.0.0.1:8791/) i kliknij **Sprawdź nagranie testowe**. Próbka to 14 sekund polskiej mowy wygenerowanej w Windows głosem Microsoft Paulina. Whisper przepisuje ją od początku. Można odsłuchać fragment, klikając jego czas.
-3. Kliknij **Sprawdź komentarz do tego zdania** pod pierwszym wynikiem i wpisz „Czyli ceny spadły o 7,8%.”. ReelCheck pokaże różnicę między zmianą tempa inflacji a zmianą cen.
-4. Spróbuj też wpisać „Ziemia jest płaska.”. Po analizie sprawdź hasło i kliknij **Szukaj**. Otwórz wybraną publikację albo kliknij **Porównaj z tym fragmentem**. Omawiaj tylko wypowiedź, którą faktycznie zawiera źródło.
+Pierwsza wersja działa na komputerze z Windows i przeglądarką Chromium. Rozszerzenie i wersja WWW używają tego samego panelu oraz lokalnego serwera. Konto Meta ani klucze API nie są potrzebne.
+
+## Instalacja
+
+1. Zainstaluj [uv](https://docs.astral.sh/uv/).
+2. Pobierz repozytorium przez `git clone https://github.com/danieloza/reelcheck.git` albo **Code → Download ZIP** i rozpakuj je.
+3. Uruchom [Instaluj.cmd](Instaluj.cmd). Instalator tworzy środowisko Python 3.12 w `.venv` i pobiera [Whisper small](https://huggingface.co/Systran/faster-whisper-small) do `.models` (ok. 486 MB plus zależności). Sprawdza sumy SHA-256.
+4. Uruchom [Start.cmd](Start.cmd). Panel otworzy się w przeglądarce pod adresem `http://127.0.0.1:8791/`. Zostaw okno serwera otwarte. Kolejne uruchomienie skorzysta z działającej instancji.
+
+Do porównań AI potrzebna jest lokalna [Ollama](https://ollama.com/) z modelem `qwen3.5:4b`. Jeżeli go brakuje, pobierz go przez `ollama pull qwen3.5:4b`. Serwer sam nie pobiera modeli. Bez Ollamy reszta panelu działa normalnie.
+
+Po kliknięciu statusu u góry panelu zobaczysz, które modele są dostępne. W razie braku pamięci zamknij niepotrzebne programy. Zamknięcie okna serwera lub Ctrl+C wyłącza usługę uruchomioną z pliku Start.cmd.
+
+## Wypróbuj
+
+1. W panelu kliknij **Sprawdź nagranie testowe**. Próbka to 14 sekund polskiej mowy wygenerowanej w Windows głosem Microsoft Paulina. Whisper przepisuje ją od początku. Można odsłuchać fragment, klikając jego czas.
+2. Kliknij **Sprawdź komentarz do tego zdania** pod pierwszym wynikiem i wpisz „Czyli ceny spadły o 7,8%.”. ReelCheck pokaże różnicę między zmianą tempa inflacji a zmianą cen.
+3. Spróbuj też wpisać „Ziemia jest płaska.”. Po analizie sprawdź hasło i kliknij **Szukaj**. Otwórz wybraną publikację albo kliknij **Porównaj z tym fragmentem** (wymaga Ollamy). Omawiaj tylko wypowiedź, którą faktycznie zawiera źródło.
 
 ## Dodanie rozszerzenia do przeglądarki
 
@@ -35,12 +49,6 @@ Wersja WWW działa bez instalowania rozszerzenia. Otwórz rolkę w innej karcie,
 Serwer nasłuchuje na `127.0.0.1:8791`. Rozszerzenie korzysta z uprawnień do panelu bocznego, menu kontekstowego, nagrania karty i chwilowego wskazania konkretnego tekstu po kliknięciu użytkownika. Nie odpytuje prywatnych API Instagrama. Z okna udostępniania wersji WWW do rejestratora trafia wyłącznie ścieżka audio. Plik wideo wybrany z dysku trafia w całości do lokalnego dekodera.
 
 Aplikacja nie prowadzi historii i nie zapisuje materiałów na dysku. W menu **?** można usunąć materiał z panelu. Serwer wywołuje lokalną Ollamę na porcie 11434. Kliknięcie **Szukaj** przekazuje widoczne hasło do Demagoga i polskiej Wikipedii, a przy braku trafnych wyników również jego pojedyncze słowa (do sześciu). Usuń dane prywatne przed wysłaniem. Linki do publikacji otwierają strony zewnętrzne. Nie wystawiaj serwera do sieci.
-
-## Uruchomienie od zera
-
-Na nowym komputerze z Windows zainstaluj [uv](https://docs.astral.sh/uv/), otwórz [Instaluj.cmd](Instaluj.cmd), a potem [Start.cmd](Start.cmd). Instalator tworzy środowisko Python 3.12 w `.venv` i pobiera [Whisper small](https://huggingface.co/Systran/faster-whisper-small) do `.models` (ok. 486 MB plus zależności). Sprawdza sumy SHA-256. Do porównań AI potrzebna jest lokalna [Ollama](https://ollama.com/) z modelem `qwen3.5:4b`. Jeżeli go brakuje, pobierz go przez `ollama pull qwen3.5:4b`. Serwer sam nie pobiera modeli.
-
-Po kliknięciu statusu u góry panelu zobaczysz, które modele są dostępne. W razie braku pamięci zamknij niepotrzebne programy. Zamknięcie okna serwera lub Ctrl+C wyłącza usługę uruchomioną z pliku Start.cmd.
 
 ## Testy
 
